@@ -36,9 +36,7 @@ cd voltlabs
 git checkout refactor/device-modules
 npm install
 
-# Link the Inter fonts into the Xcode project (this is why we need a Mac)
-npx react-native-asset
-
+# Fonts are already linked into the Xcode project - no step needed here.
 cd ios && pod install && cd ..
 
 npx react-native run-ios
@@ -49,7 +47,7 @@ npx react-native run-ios
 - [ ] App launches without an immediate crash
       *(if it dies instantly on the BLE screen, the Info.plist Bluetooth key didn't take)*
 - [ ] Text is **Inter**, not the default San Francisco — check the Welcome screen
-      heading. If it looks like stock iOS system font, `react-native-asset` didn't link
+      heading. If it looks like stock iOS system font, the font linking didn't take
 - [ ] Home screen name under the app icon reads **VoltLabs**, not VoltLabsApp
 - [ ] Login screen accepts a phone number and the OTP arrives
 
@@ -109,11 +107,17 @@ Already verified from Windows:
 - `NSBluetoothAlwaysUsageDescription` is set — the crash-on-launch blocker is closed
 - The empty `NSLocationWhenInUseUsageDescription` that Apple rejects at review is gone
 - Icon fonts need no work: `react-native-vector-icons` ships them via its podspec
+- **The Inter fonts are already linked into the Xcode project.** `react-native-asset`
+  turned out to run fine on Windows (it only rewrites `project.pbxproj` and
+  `Info.plist`, both plain text), so this is done. The build-file entries, file
+  references, Resources group and — the part that actually matters — the
+  `PBXResourcesBuildPhase` entries are all in place, and the project file still
+  parses. Xcode has not opened it yet, so it is verified but not proven
 
 Genuinely unknown until someone runs it:
 
 - Whether `pod install` resolves cleanly on that Mac's toolchain
-- Whether `react-native-asset` links the fonts correctly on RN 0.83
+- Whether Xcode accepts the font linking done from Windows
 - Every layout and safe-area question
 - All BLE behaviour
 
@@ -124,8 +128,8 @@ Genuinely unknown until someone runs it:
 Send me the error text and I'll work from that. The most likely failures, in order:
 
 1. **`pod install` fails** — usually a CocoaPods version or Ruby issue on that Mac
-2. **Fonts still look wrong** — `react-native-asset` didn't write to the Xcode project;
-   fallback is dragging the four files from `assets/fonts/` into Xcode manually and
-   ticking "Copy Bundle Resources"
+2. **Fonts still look wrong** — Xcode didn't accept the linking done from Windows.
+   Fallback is dragging the four files from `assets/fonts/` into Xcode manually,
+   ticking "Copy items if needed" and the VoltLabsApp target
 3. **Signing errors on Stage 2** — nearly always the bundle identifier already being
    registered to another Apple ID
