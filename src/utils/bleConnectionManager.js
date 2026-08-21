@@ -37,10 +37,27 @@ export const BleConnectionManager = {
   },
 
   /**
-   * Clear stored device (call after disconnect or provisioning complete)
+   * Clear stored device reference without disconnecting.
+   * Call disconnectConnectedDevice() first if the connection is still open.
    */
   clearConnectedDevice() {
     connectedDevice = null;
+  },
+
+  /**
+   * Cancel the BLE connection and clear the reference.
+   * Only call this AFTER removing any active characteristic subscriptions,
+   * otherwise the subscription error callback fires with a null code and crashes.
+   */
+  disconnectConnectedDevice() {
+    if (connectedDevice) {
+      try {
+        connectedDevice.cancelConnection();
+      } catch (e) {
+        // Ignore — device may already be disconnected
+      }
+      connectedDevice = null;
+    }
   },
 
   /**
