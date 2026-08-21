@@ -13,8 +13,8 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { useDeviceStatus } from '../hooks/useDeviceStatus';
-import { colors, fonts } from '../constants/theme';
+import { useLampStatus } from '../hooks/useLampStatus';
+import { colors, fonts } from '../../../constants/theme';
 
 // Preset scenes with their configurations
 const PRESET_SCENES = [
@@ -116,7 +116,7 @@ const EFFECTS = [
 
 const ScenesScreen = ({ route }) => {
   const { deviceName } = route.params || {};
-  const { isOnline, isConnecting, sendCommand } = useDeviceStatus(deviceName);
+  const { isOnline, isConnecting, sendCommand } = useLampStatus(deviceName);
   
   const [activeScene, setActiveScene] = useState(null);
   const [activeEffect, setActiveEffect] = useState(null);

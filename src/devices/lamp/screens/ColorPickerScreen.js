@@ -14,9 +14,9 @@ import {
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Slider from '@react-native-community/slider';
 import ColorPicker from 'react-native-wheel-color-picker';
-import { useDeviceStatus } from '../hooks/useDeviceStatus';
-import { colors, fonts } from '../constants/theme';
-import { showToast } from '../components/Toast';
+import { useLampStatus } from '../hooks/useLampStatus';
+import { colors, fonts } from '../../../constants/theme';
+import { showToast } from '../../../components/Toast';
 
 // Quick preset colors
 const PRESET_COLORS = [
@@ -43,7 +43,7 @@ const COLOR_TEMPS = [
 
 const ColorPickerScreen = ({ route }) => {
   const { deviceName } = route.params || {};
-  const { isOnline, sendCommand } = useDeviceStatus(deviceName);
+  const { isOnline, sendCommand } = useLampStatus(deviceName);
   
   const [selectedColor, setSelectedColor] = useState('#FFC107');
   const [colorTemp, setColorTemp] = useState(4000);

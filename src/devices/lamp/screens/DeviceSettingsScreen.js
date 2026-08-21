@@ -13,14 +13,16 @@ import {
   Alert,
   ScrollView,
 } from 'react-native';
-import { useDeviceStatus } from '../hooks/useDeviceStatus';
-import { useDeviceStatus as useDeviceStatusContext } from '../context/DeviceStatusContext';
-import api from '../services/api';
-import { colors, fonts } from '../constants/theme';
+import { useLampStatus } from '../hooks/useLampStatus';
+import { useDeviceStatus as useDeviceStatusContext } from '../../../context/DeviceStatusContext';
+import api from '../../../services/api';
+import { colors, fonts } from '../../../constants/theme';
+import { getDeviceConfig } from '../../registry';
 
 const DeviceSettingsScreen = ({ route, navigation }) => {
-  const { deviceName, deviceId } = route.params || {};
-  const { isOnline, sendCommand } = useDeviceStatus(deviceName);
+  const { deviceName, deviceId, deviceType } = route.params || {};
+  const config = getDeviceConfig(deviceType);
+  const { isOnline, sendCommand } = useLampStatus(deviceName);
 
   // Remove Device flow
   const [isRemoving, setIsRemoving] = useState(false);
@@ -28,8 +30,8 @@ const DeviceSettingsScreen = ({ route, navigation }) => {
 
   const handleRemoveDevice = () => {
     const message = isOnline
-      ? "This will erase your lamp's Wi-Fi settings, reset it to factory defaults, and permanently remove it from your account. This cannot be undone."
-      : "Your lamp appears to be offline, so it can't be reset remotely right now. It will still be permanently removed from your account. This cannot be undone.";
+      ? `This will erase your ${config.shortLabel}'s Wi-Fi settings, reset it to factory defaults, and permanently remove it from your account. This cannot be undone.`
+      : `Your ${config.shortLabel} appears to be offline, so it can't be reset remotely right now. It will still be permanently removed from your account. This cannot be undone.`;
 
     Alert.alert('Remove Device', message, [
       { text: 'Cancel', style: 'cancel' },
@@ -50,7 +52,7 @@ const DeviceSettingsScreen = ({ route, navigation }) => {
       }
       await api.deleteDevice(deviceId);
       unsubscribeFromDevice(deviceName);
-      navigation.goBack();
+      navigation.getParent()?.goBack();
     } catch (err) {
       setIsRemoving(false);
       Alert.alert('Error', err.message || 'Failed to remove device');
@@ -77,7 +79,7 @@ const DeviceSettingsScreen = ({ route, navigation }) => {
             )}
           </TouchableOpacity>
           <Text style={styles.dangerHint}>
-            This resets the lamp to factory settings and removes it from your account.
+            This resets the {config.shortLabel} to factory settings and removes it from your account.
           </Text>
         </View>
       </ScrollView>

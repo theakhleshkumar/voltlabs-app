@@ -17,9 +17,10 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { useDeviceStatus } from '../hooks/useDeviceStatus';
-import { colors, fonts } from '../constants/theme';
-import { showToast } from '../components/Toast';
+import { useLampStatus } from '../hooks/useLampStatus';
+import { colors, fonts } from '../../../constants/theme';
+import { showToast } from '../../../components/Toast';
+import { getDeviceConfig } from '../../registry';
 
 // Sleep timer durations in minutes
 const SLEEP_DURATIONS = [5, 15, 30, 45, 60];
@@ -31,8 +32,9 @@ const SCHEDULE_NAMES = { 1: 'Morning', 2: 'Evening' };
 const MAX_SCHEDULES = 4;
 
 const ScheduleScreen = ({ route }) => {
-  const { deviceName } = route.params || {};
-  const { isOnline, power, isConnecting, sendCommand, wakeUp, schedules: deviceSchedules, sleepTimer } = useDeviceStatus(deviceName);
+  const { deviceName, deviceType } = route.params || {};
+  const config = getDeviceConfig(deviceType);
+  const { isOnline, power, isConnecting, sendCommand, wakeUp, schedules: deviceSchedules, sleepTimer } = useLampStatus(deviceName);
 
   // Sleep timer state
   const [sleepTimerActive, setSleepTimerActive] = useState(false);
@@ -325,7 +327,7 @@ const ScheduleScreen = ({ route }) => {
             <View style={styles.cardTitleContainer}>
               <Text style={styles.cardTitle}>Sleep Timer</Text>
               <Text style={styles.cardSubtitle}>
-                {powerOn ? 'Gradually dims then turns off' : 'Turn on the lamp to use the sleep timer'}
+                {powerOn ? 'Gradually dims then turns off' : `Turn on the ${config.shortLabel} to use the sleep timer`}
               </Text>
             </View>
           </View>

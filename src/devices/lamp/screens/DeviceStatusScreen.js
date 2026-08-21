@@ -15,12 +15,14 @@ import {
 } from 'react-native';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Slider from '@react-native-community/slider';
-import { useDeviceStatus } from '../hooks/useDeviceStatus';
-import { colors, fonts } from '../constants/theme';
-import { showToast } from '../components/Toast';
+import { useLampStatus } from '../hooks/useLampStatus';
+import { colors, fonts } from '../../../constants/theme';
+import { showToast } from '../../../components/Toast';
+import { getDeviceConfig } from '../../registry';
 
 const DeviceStatusScreen = ({ route }) => {
-  const { deviceName } = route.params || {};
+  const { deviceName, deviceType } = route.params || {};
+  const config = getDeviceConfig(deviceType);
   const {
     isOnline,
     power,
@@ -34,7 +36,7 @@ const DeviceStatusScreen = ({ route }) => {
     reconnect,
     sendCommand,
     isSendingCommand,
-  } = useDeviceStatus(deviceName);
+  } = useLampStatus(deviceName);
   
   // Get screen width to size cards consistently with screen padding
   const { width: screenWidth } = useWindowDimensions();
@@ -127,7 +129,7 @@ const DeviceStatusScreen = ({ route }) => {
           disabled={!deviceOnline || isSendingCommand}
           activeOpacity={0.8}
           accessibilityRole="button"
-          accessibilityLabel={powerOn ? 'Turn lamp off' : 'Turn lamp on'}
+          accessibilityLabel={powerOn ? `Turn ${config.shortLabel} off` : `Turn ${config.shortLabel} on`}
           accessibilityState={{ disabled: !deviceOnline || isSendingCommand }}
         >
           {isSendingCommand ? (
@@ -145,7 +147,7 @@ const DeviceStatusScreen = ({ route }) => {
           styles.powerStateText,
           powerOn ? styles.powerStateOn : styles.powerStateOff,
         ]}>
-          {powerOn ? 'Lamp is ON' : 'Lamp is OFF'}
+          {powerOn ? `${config.label} is ON` : `${config.label} is OFF`}
         </Text>
         {deviceOnline && (
           <Text style={styles.powerHint}>

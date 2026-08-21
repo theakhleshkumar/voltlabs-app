@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import api from '../services/api';
 import { useDeviceStatus } from '../context/DeviceStatusContext';
 import { colors, fonts } from '../constants/theme';
+import { getDeviceConfig } from '../devices/registry';
 
 const HomeScreen = ({ navigation }) => {
   const [devices, setDevices] = useState([]);
@@ -108,6 +109,7 @@ const HomeScreen = ({ navigation }) => {
   const renderDevice = ({ item }) => {
     const { online: isOnline, power: isPowerOn } = getDeviceStatus(item);
     const isLit = isOnline && isPowerOn;
+    const config = getDeviceConfig(item.type);
 
     return (
       <TouchableOpacity
@@ -115,10 +117,11 @@ const HomeScreen = ({ navigation }) => {
         onPress={() => navigation.navigate('DeviceControl', {
           deviceId: item.deviceId,
           deviceName: item.name,
+          deviceType: item.type,
         })}>
         <View style={styles.deviceIconContainer}>
           <Icon
-            name={isLit ? 'lightbulb-on' : 'lightbulb-outline'}
+            name={config.icon(isLit)}
             size={36}
             color={isLit ? colors.primary : colors.textMuted}
           />

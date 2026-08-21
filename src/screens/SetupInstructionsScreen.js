@@ -1,19 +1,18 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { fonts } from '../constants/theme';
+import { getDeviceConfig } from '../devices/registry';
 
-const SetupInstructionsScreen = ({ navigation }) => {
-  const instructions = [
-    'Plug in your Smart Lamp.',
-    'Make sure the light is powered ON.',
-    'Keep your phone nearby.',
-  ];
+const SetupInstructionsScreen = ({ route, navigation }) => {
+  const { deviceType } = route.params || {};
+  const config = getDeviceConfig(deviceType);
+  const instructions = config.setupSteps;
 
   return (
     <View style={styles.container}>
       <View style={styles.content}>
-        <Text style={styles.icon}>💡</Text>
-        <Text style={styles.title}>Set up your Smart Lamp</Text>
+        <Text style={styles.icon}>{config.emoji}</Text>
+        <Text style={styles.title}>Set up your {config.label}</Text>
 
         <View style={styles.instructionsContainer}>
           {instructions.map((instruction, index) => (
@@ -29,7 +28,7 @@ const SetupInstructionsScreen = ({ navigation }) => {
 
       <TouchableOpacity
         style={styles.button}
-        onPress={() => navigation.navigate('ProvisioningIntro')}>
+        onPress={() => navigation.navigate('ProvisioningIntro', { deviceType })}>
         <Text style={styles.buttonText}>Continue</Text>
       </TouchableOpacity>
     </View>

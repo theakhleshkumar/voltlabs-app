@@ -2,7 +2,8 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { fonts } from '../constants/theme';
 
-const ProvisioningIntroScreen = ({ navigation }) => {
+const ProvisioningIntroScreen = ({ route, navigation }) => {
+  const { deviceType } = route.params || {};
   const bulletPoints = [
     'Bluetooth is used only during setup',
     'Your Wi-Fi details stay private',
@@ -31,7 +32,7 @@ const ProvisioningIntroScreen = ({ navigation }) => {
 
       <TouchableOpacity
         style={styles.button}
-        onPress={() => navigation.navigate('PermissionRequest')}>
+        onPress={() => navigation.navigate('PermissionRequest', { deviceType })}>
         <Text style={styles.buttonText}>Continue</Text>
       </TouchableOpacity>
     </View>

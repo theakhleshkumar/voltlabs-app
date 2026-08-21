@@ -1,29 +1,38 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Alert, Platform } from 'react-native';
 import { requestBlePermissions } from '../utils/blePermissions';
 import { fonts } from '../constants/theme';
+import { getDeviceConfig } from '../devices/registry';
 
-const PermissionRequestScreen = ({ navigation }) => {
+const PermissionRequestScreen = ({ route, navigation }) => {
+  const { deviceType } = route.params || {};
+  const config = getDeviceConfig(deviceType);
   const [isRequesting, setIsRequesting] = useState(false);
   const [permissionBlocked, setPermissionBlocked] = useState(false);
 
 
+  // iOS covers BLE scanning with a single Bluetooth permission; the extra
+  // Nearby-devices and Location entries are Android requirements only.
   const permissions = [
     {
       icon: '📶',
       title: 'Bluetooth',
-      description: 'to connect to your device',
+      description: `to find and connect to your ${config.label}`,
     },
-    {
-      icon: '📍',
-      title: 'Nearby devices',
-      description: 'to find your Smart Lamp',
-    },
-    {
-      icon: '🗺️',
-      title: 'Location',
-      description: 'required by Android for Bluetooth scanning',
-    },
+    ...(Platform.OS === 'ios'
+      ? []
+      : [
+          {
+            icon: '📍',
+            title: 'Nearby devices',
+            description: `to find your ${config.label}`,
+          },
+          {
+            icon: '🗺️',
+            title: 'Location',
+            description: 'required by Android for Bluetooth scanning',
+          },
+        ]),
   ];
 
  const handleAllowPermissions = async () => {
@@ -40,7 +49,7 @@ const PermissionRequestScreen = ({ navigation }) => {
   const result = await requestBlePermissions();
 
   if (result === 'granted') {
-    navigation.navigate('BleScan');
+    navigation.navigate('BleScan', { deviceType });
     return;
   }
 
@@ -61,7 +70,7 @@ const PermissionRequestScreen = ({ navigation }) => {
       <View style={styles.content}>
         <Text style={styles.title}>Permissions needed for setup</Text>
         <Text style={styles.description}>
-          To find and connect to your Smart Lamp, we need a few permissions.
+          {`To find and connect to your ${config.label}, we need a few permissions.`}
         </Text>
 
         <View style={styles.permissionsList}>

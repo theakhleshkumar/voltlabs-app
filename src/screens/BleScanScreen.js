@@ -9,18 +9,22 @@ import {
   AppState,
   Alert,
   NativeModules,
+  Platform,
 } from 'react-native';
 import { BleManager } from 'react-native-ble-plx';
 import { BleConnectionManager } from '../utils/bleConnectionManager';
 import { checkBlePermissions, requestBlePermissions } from '../utils/blePermissions';
 import { fonts } from '../constants/theme';
+import { getDeviceConfig } from '../devices/registry';
 
 const { BluetoothModule } = NativeModules;
 
 
 const SCAN_DURATION = 10000; // 10 seconds
 
-const BleScanScreen = ({ navigation }) => {
+const BleScanScreen = ({ route, navigation }) => {
+  const { deviceType } = route.params || {};
+  const deviceConfig = getDeviceConfig(deviceType);
   const [devices, setDevices] = useState([]);
   const [isScanning, setIsScanning] = useState(false);
   const [scanComplete, setScanComplete] = useState(false);
@@ -80,7 +84,7 @@ const BleScanScreen = ({ navigation }) => {
         return;
       }
 
-      if (device && device.name && device.name.startsWith('VoltLabs_Lamp_')) {
+      if (device && device.name && device.name.startsWith(deviceConfig.bleNamePrefix)) {
         setDevices(prevDevices => {
           const exists = prevDevices.some(d => d.id === device.id);
           if (!exists) {
@@ -358,6 +362,7 @@ const BleScanScreen = ({ navigation }) => {
       navigation.navigate('Provisioning', {
         deviceId: connectedDevice.id,
         deviceName: connectedDevice.name || 'Unknown Device',
+        deviceType,
       });
       
     } catch (error) {
@@ -482,21 +487,27 @@ const BleScanScreen = ({ navigation }) => {
     );
   }
 
-  // BLUETOOTH OFF UI: Show enable button when Bluetooth is OFF
+  // BLUETOOTH OFF UI
+  // Android can prompt to switch Bluetooth on; iOS never lets an app do that,
+  // so it gets instructions rather than a button that cannot work.
   if (bluetoothState !== 'PoweredOn' && bluetoothState !== 'Unknown') {
     return (
       <View style={styles.container}>
         <Text style={styles.bluetoothOffIcon}>📶</Text>
-        <Text style={styles.bluetoothOffTitle}>Bluetooth adapter is disabled</Text>
+        <Text style={styles.bluetoothOffTitle}>Bluetooth is turned off</Text>
         <Text style={styles.bluetoothOffDescription}>
-          Bluetooth must be enabled to find your VoltLabs device.
+          {Platform.OS === 'ios'
+            ? `Open Control Centre and turn on Bluetooth, then come back to finish setting up your ${deviceConfig.label}.`
+            : `Bluetooth must be enabled to find your ${deviceConfig.label}.`}
         </Text>
-        <TouchableOpacity 
-          style={styles.enableButton}
-          onPress={handleEnableBluetooth}
-        >
-          <Text style={styles.enableButtonText}>ENABLE</Text>
-        </TouchableOpacity>
+        {Platform.OS !== 'ios' && (
+          <TouchableOpacity
+            style={styles.enableButton}
+            onPress={handleEnableBluetooth}
+          >
+            <Text style={styles.enableButtonText}>ENABLE</Text>
+          </TouchableOpacity>
+        )}
       </View>
     );
   }

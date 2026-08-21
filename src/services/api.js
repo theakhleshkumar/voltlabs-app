@@ -379,11 +379,13 @@ class ApiService {
 
   /**
    * Register a new device
+   * @param {string} [deviceType] - registry/Device.type key; defaults to lamp
+   *   so callers that omit it behave as before.
    */
-  async registerDevice(deviceId, name, wifi, mqttSecret) {
+  async registerDevice(deviceId, name, wifi, mqttSecret, deviceType = 'lamp') {
     return this.request('/devices', {
       method: 'POST',
-      body: { deviceId, name, wifi, mqttSecret },
+      body: { deviceId, name, wifi, mqttSecret, type: deviceType },
     });
   }
 

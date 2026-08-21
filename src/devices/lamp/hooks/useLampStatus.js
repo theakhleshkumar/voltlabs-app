@@ -1,10 +1,12 @@
 /**
- * useDeviceStatus hook
- * Subscribe to device online/offline status via global MQTT context
+ * useLampStatus hook
+ * Smart Lamp state (power, brightness, colour, schedules) read from the
+ * global MQTT context. The generic connection hook lives in
+ * src/hooks/useMqttConnection.js
  */
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useDeviceStatus as useDeviceStatusContext } from '../context/DeviceStatusContext';
+import { useDeviceStatus as useDeviceStatusContext } from '../../../context/DeviceStatusContext';
 
 /**
  * Hook to get real-time device status
@@ -25,7 +27,7 @@ import { useDeviceStatus as useDeviceStatusContext } from '../context/DeviceStat
  *   reconnect: () => void
  * }}
  */
-export function useDeviceStatus(deviceName) {
+export function useLampStatus(deviceName) {
   const [isConnecting, setIsConnecting] = useState(true);
   const [error, setError] = useState(null);
   const [lastSeen, setLastSeen] = useState(null);
@@ -78,7 +80,7 @@ export function useDeviceStatus(deviceName) {
       await subscribeToDevice(deviceName);
       setIsConnecting(false);
     } catch (err) {
-      console.error('[useDeviceStatus] Error:', err);
+      console.error('[useLampStatus] Error:', err);
       setError(err.message || 'Failed to connect');
       setIsConnecting(false);
     }
@@ -135,13 +137,4 @@ export function useDeviceStatus(deviceName) {
   };
 }
 
-/**
- * Hook to get MQTT connection status
- * @returns {{ isConnected: boolean }}
- */
-export function useMqttConnection() {
-  const { mqttConnected } = useDeviceStatusContext();
-  return { isConnected: mqttConnected };
-}
-
-export default useDeviceStatus;
+export default useLampStatus;

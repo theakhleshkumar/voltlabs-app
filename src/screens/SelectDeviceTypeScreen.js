@@ -3,15 +3,19 @@ import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { fonts } from '../constants/theme';
 
 const SelectDeviceTypeScreen = ({ navigation }) => {
+  // `type` must match a key in src/devices/registry.js and the backend
+  // Device.type enum. It is what routes the rest of the setup flow.
   const deviceTypes = [
     {
       id: 1,
+      type: 'lamp',
       name: 'Smart Lamp',
       icon: '💡',
       enabled: true,
     },
     {
       id: 2,
+      type: 'switch',
       name: 'Smart Extension Board',
       icon: '🔌',
       enabled: false,
@@ -21,7 +25,7 @@ const SelectDeviceTypeScreen = ({ navigation }) => {
 
   const handleDeviceSelect = (device) => {
     if (device.enabled) {
-      navigation.navigate('SetupInstructions', { deviceType: device.name });
+      navigation.navigate('SetupInstructions', { deviceType: device.type });
     }
   };
 

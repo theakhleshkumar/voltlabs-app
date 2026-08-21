@@ -25,7 +25,7 @@ const TX_CHAR_UUID = '6E400003-B5A3-F393-E0A9-E50E24DCCA9E'; // Subscribe to thi
 const PROVISIONING_TIMEOUT = 60000;
 
 const ProvisioningScreen = ({ route, navigation }) => {
-  const { deviceId, deviceName } = route.params;
+  const { deviceId, deviceName, deviceType } = route.params;
   
   // Get device from connection manager (non-serializable objects stored here)
   // Store in ref to prevent null on re-renders after clearing
@@ -150,7 +150,10 @@ const ProvisioningScreen = ({ route, navigation }) => {
 
       // Capture current values to avoid closure issues
       const currentSsid = ssid.trim();
-      const currentDeviceId = deviceId;
+      // Prefer the hardware ID the firmware reports. The BLE peripheral id is
+      // the MAC on Android but a per-phone UUID on iOS, so it cannot serve as
+      // a durable device key. Older firmware omits hwId, hence the fallback.
+      const currentDeviceId = status.hwId || deviceId;
       const currentDeviceName = deviceName;
       const currentMqttSecret = status.mqttSecret;
 
@@ -171,20 +174,26 @@ const ProvisioningScreen = ({ route, navigation }) => {
               ssid: currentSsid,
               provisionedAt: new Date().toISOString(),
             };
-            const response = await api.registerDevice(currentDeviceId, currentDeviceName, wifiInfo, currentMqttSecret);
+            const response = await api.registerDevice(currentDeviceId, currentDeviceName, wifiInfo, currentMqttSecret, deviceType);
             console.log('Device registered:', response);
           } catch (regError) {
             console.log('Device registration error (non-blocking):', regError.message);
             // Continue navigation even if registration fails - user can retry later
           }
           
-          // Clear device reference - connection will be cleaned up
+          // Remove subscription first, then cancel BLE connection.
+          // Canceling the connection while a characteristic subscription is active
+          // fires the subscription's error callback with a null code, crashing the app.
           try {
-            BleConnectionManager.clearConnectedDevice();
+            if (statusSubscriptionRef.current) {
+              statusSubscriptionRef.current.remove();
+              statusSubscriptionRef.current = null;
+            }
+            BleConnectionManager.disconnectConnectedDevice();
           } catch (clearError) {
-            console.log('Clear device error (non-blocking):', clearError.message);
+            console.log('BLE cleanup error (non-blocking):', clearError.message);
           }
-          
+
           // Navigate to Home instead of DeviceStatus to avoid MQTT issues
           console.log('Navigating to Home...');
           navigation.replace('Main', { screen: 'Home' });
@@ -235,18 +244,22 @@ const ProvisioningScreen = ({ route, navigation }) => {
               ssid: currentSsid,
               provisionedAt: new Date().toISOString(),
             };
-            await api.registerDevice(currentDeviceId, currentDeviceName, wifiInfo);
+            await api.registerDevice(currentDeviceId, currentDeviceName, wifiInfo, undefined, deviceType);
             console.log('Device registered (legacy)');
           } catch (regError) {
             console.log('Device registration error (non-blocking):', regError.message);
           }
           
           try {
-            BleConnectionManager.clearConnectedDevice();
+            if (statusSubscriptionRef.current) {
+              statusSubscriptionRef.current.remove();
+              statusSubscriptionRef.current = null;
+            }
+            BleConnectionManager.disconnectConnectedDevice();
           } catch (clearError) {
-            console.log('Clear device error:', clearError.message);
+            console.log('BLE cleanup error:', clearError.message);
           }
-          
+
           navigation.replace('Main', { screen: 'Home' });
         } catch (navError) {
           console.error('Navigation error (legacy):', navError);
